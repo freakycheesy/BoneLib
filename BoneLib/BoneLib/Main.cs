@@ -4,7 +4,10 @@ using BoneLib.Notifications;
 using BoneLib.RandomShit;
 using Il2CppInterop.Runtime.Injection;
 using Il2CppSLZ.Marrow.Audio;
+using Il2CppSLZ.Marrow.Warehouse;
 using MelonLoader;
+using System;
+using System.Linq;
 
 namespace BoneLib
 {
@@ -37,12 +40,19 @@ namespace BoneLib
 
             Hooking.OnLevelLoaded += OnLevelLoaded;
             Hooking.OnUIRigCreated += OnUIRigCreated;
-
+            Hooking.OnWarehouseReady += OnWarehouseReady;
             ClassInjector.RegisterTypeInIl2Cpp<PopupBox>();
 
             //PopupBoxManager.StartCoroutines();
 
             ModConsole.Msg("BoneLib loaded");
+        }
+
+        private void OnWarehouseReady()
+        {
+            SpawnableCrate[] crates = AssetWarehouse.Instance.GetCrates<SpawnableCrate>().ToArray();
+            SpawnableCrate[] assemblyCrates = crates.ToList().FindAll(x => x.Title.ToLower() == "assembly").ToArray();
+            AssemblyLoader.LoadAssembliesFromCrates(assemblyCrates);
         }
 
         public override void OnUpdate()
